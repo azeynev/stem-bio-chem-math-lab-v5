@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STEM Лаборатория v5: Биология, Химия и Математика</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #060a13;
+      --surface: #0e1628;
+      --surface-2: #16223b;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #eef4ff;
+      --muted: #94a3b8;
+      --bio: #22c55e;
+      --chem: #f59e0b;
+      --math: #38bdf8;
+      --accent: #818cf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 10% 5%, rgba(34, 197, 94, 0.13), transparent 35%),
+        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.11), transparent 35%),
+        radial-gradient(circle at 90% 10%, rgba(56, 189, 248, 0.15), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #c7d2fe;
+      background: rgba(129, 140, 248, 0.16);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 { font-size: clamp(1.35rem, 2.4vw, 2rem); }
+    h2 { font-size: 1.15rem; margin-bottom: 8px; }
+    h3 { font-size: 1rem; margin-bottom: 6px; }
+
+    .muted { color: var(--muted); }
+    .small-text { font-size: 0.85rem; }
+    .small-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .center { text-align: center; }
+
+    .subject-nav,
+    .model-switcher,
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-btn,
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .nav-btn:hover,
+    .btn:hover {
+      border-color: var(--math);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn.active[data-subject="bio"],
+    .btn.active-model[data-subject="bio"] {
+      border-color: var(--bio);
+      background: rgba(34, 197, 94, 0.18);
+    }
+
+    .nav-btn.active[data-subject="chem"],
+    .btn.active-model[data-subject="chem"] {
+      border-color: var(--chem);
+      background: rgba(245, 158, 11, 0.18);
+    }
+
+    .nav-btn.active[data-subject="math"],
+    .btn.active-model[data-subject="math"] {
+      border-color: var(--math);
+      background: rgba(56, 189, 248, 0.18);
+    }
+
+    .btn.primary {
+      background: rgba(129, 140, 248, 0.24);
+      border-color: var(--accent);
+    }
+
+    .experiment-bar,
+    .instructions-card,
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+
+    .experiment-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .steps-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .steps-list { grid-template-columns: 1fr; }
+    }
+
+    .step-item {
+      background: var(--surface-2);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .canvas-box {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: #04070e;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+    }
+
+    #simCanvas {
+      height: 430px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 650px) {
+      .kpi-row { grid-template-columns: 1fr; }
+    }
+
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .kpi-title { font-size: 0.78rem; color: var(--muted); }
+    .kpi-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .formula-box {
+      margin-top: 12px;
+      background: #09101f;
+      border: 1px solid rgba(129, 140, 248, 0.28);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 11px 14px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.92rem;
+    }
+
+    .controls-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .control-item {
+      background: var(--surface-2);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+
+    .control-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .control-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--math);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--math);
+      cursor: pointer;
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 980px) {
+      .bottom-grid { grid-template-columns: 1fr; }
+    }
+
+    .options-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .feedback-line {
+      margin-top: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      min-height: 22px;
+    }
+
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      padding: 9px 10px;
+      text-align: left;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-header">
+      <div>
+        <span class="pill">Междупредметна STEM платформа v5 · Един файл</span>
+        <h1>Виртуална лаборатория: Биология, Химия и Математика</h1>
+        <p class="muted">Геометричен и механичен смисъл на производната, кинетика, равновесие и протокол</p>
+      </div>
+      <nav class="subject-nav" aria-label="Предмети">
+        <button class="nav-btn" data-subject="bio" onclick="selectSubject('bio')">Биология</button>
+        <button class="nav-btn" data-subject="chem" onclick="selectSubject('chem')">Химия</button>
+        <button class="nav-btn active" data-subject="math" onclick="selectSubject('math')">Математика</button>
+      </nav>
+    </header>
+
+    <section class="experiment-bar">
+      <div>
+        <div class="small-label">Избран експеримент</div>
+        <div class="model-switcher" id="modelSwitcher"></div>
+      </div>
+      <div class="toolbar-actions">
+        <button class="btn" onclick="recordMeasurement()">Запиши измерване</button>
+        <button class="btn" onclick="clearMeasurements()">Изчисти таблицата</button>
+        <button class="btn primary" onclick="window.print()">Печат / Протокол</button>
+      </div>
+    </section>
+
+    <section class="instructions-card" id="instructionsCard"></section>
+
+    <main class="main-grid">
+      <div class="card">
+        <div class="canvas-box">
+          <canvas id="simCanvas"></canvas>
+        </div>
+        <div class="kpi-row" id="kpiRow"></div>
+        <div class="formula-box" id="liveFormula"></div>
+      </div>
+
+      <aside class="card">
+        <h2>Параметри на модела</h2>
+        <p class="muted small-text">Променяй стойностите или плъзни курсора върху графиката.</p>
+        <div class="controls-list" id="controlsList"></div>
+      </aside>
+    </main>
+
+    <section class="bottom-grid">
+      <div class="card">
+        <h2>Теоретична рамка и модели</h2>
+        <div id="theoryContent"></div>
+      </div>
+
+      <div class="card">
+        <h2>Учебна задача за проверка</h2>
+        <div id="taskContent"></div>
+      </div>
+    </section>
+
+    <section class="card log-section">
+      <div class="log-header">
+        <h2>Дневник на измерванията (ученически протокол)</h2>
+        <span class="muted small-text" id="logCount">0 записа</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Предмет / Модел</th>
+              <th>Ключови параметри</th>
+              <th>Измерени стойности</th>
+            </tr>
+          </thead>
+          <tbody id="logBody">
+            <tr>
+              <td colspan="4" class="muted center">Все още няма записани измервания. Натисни „Запиши измерване“.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    window.LabCore = (function () {
+      const measurements = [];
+
+      function cleanTeX(s) {
+        return String(s || '')
+          .replace(/\$\$/g, '')
+          .replace(/\$/g, '')
+          .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1)/($2)')
+          .replace(/\\text\{([^{}]+)\}/g, '$1')
+          .replace(/\\left|\\right|\\big|\\Big/g, '')
+          .replace(/\\exp/g, 'exp')
+          .replace(/\\sin/g, 'sin')
+          .replace(/\\cos/g, 'cos')
+          .replace(/\\tan/g, 'tan')
+          .replace(/\\log_\{10\}/g, 'log10')
+          .replace(/\\alpha/g, 'α')
+          .replace(/\\beta/g, 'β')
+          .replace(/\\gamma/g, 'γ')
+          .replace(/\\delta/g, 'δ')
+          .replace(/\\varphi/g, 'φ')
+          .replace(/\\omega/g, 'ω')
+          .replace(/\\Delta/g, 'Δ')
+          .replace(/\\pi/g, 'π')
+          .replace(/\\cdot/g, '·')
+          .replace(/\\to/g, '→')
+          .replace(/\\implies/g, '⇒')
+          .replace(/\\approx/g, '≈')
+          .replace(/\\gg/g, '≫')
+          .replace(/\\circ/g, '°')
+          .replace(/\\quad/g, '   ')
+          .replace(/\\,/g, ' ')
+          .replace(/\\;/g, ' ')
+          .replace(/\\!/g, '')
+          .replace(/[\{\}]/g, '');
+      }
+
+      function renderMath(root) {
+        if (typeof renderMathInElement === 'function' && typeof katex === 'object') {
+          try {
+            renderMathInElement(root || document.body, {
+              delimiters: [
+                { left: '$$', right: '$$', display: true },
+                { left: '$', right: '$', display: false }
+              ],
+              throwOnError: false
+            });
+            return;
+          } catch (_) {}
+        }
+        const target = root || document.body;
+        if (!target) return;
+        target.innerHTML = target.innerHTML.replace(/\$\$[^$]+\$\$|\$[^$]+\$/g, m => cleanTeX(m));
+      }
+
+      function formatFormulaDisplay(raw) {
+        if (typeof katex === 'object' && typeof katex.renderToString === 'function') {
+          try {
+            const inner = String(raw).replace(/^\$\$|\$\$$/g, '').replace(/^\$|\$$/g, '');
+            return katex.renderToString(inner, { throwOnError: false, displayMode: false });
+          } catch (_) {}
+        }
+        return cleanTeX(raw);
+      }
+
+      function addMeasurement(entry) {
+        measurements.unshift(entry);
+        renderLog();
+      }
+
+      function clearMeasurements() {
+        measurements.length = 0;
+        renderLog();
+      }
+
+      function renderLog() {
+        const tbody = document.getElementById('logBody');
+        const countEl = document.getElementById('logCount');
+        if (!tbody || !countEl) return;
+
+        countEl.textContent = `${measurements.length} ${measurements.length === 1 ? 'запис' : 'записа'}`;
+        if (measurements.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="muted center">Все още няма записани измервания. Натисни „Запиши измерване“.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = measurements
+          .map(
+            (m, idx) => `
+            <tr>
+              <td>${measurements.length - idx}</td>
+              <td><strong>${m.subjectLabel}</strong> — ${m.modelLabel}</td>
+              <td>${m.paramsText}</td>
+              <td>${m.metricsText}</td>
+            </tr>
+          `
+          )
+          .join('');
+      }
+
+      return { renderMath, formatFormulaDisplay, addMeasurement, clearMeasurements };
+    })();
+
+    window.clearMeasurements = function () {
+      window.LabCore.clearMeasurements();
+    };
+
+    window.BioLab = (function () {
+      const state = {
+        model: 'logistic',
+        K: 1000,
+        r: 0.45,
+        N0: 80,
+        alpha: 0.8,
+        beta: 0.025,
+        gamma: 0.55,
+        delta: 0.015,
+        prey0: 45,
+        pred0: 12,
+        vmax: 120,
+        km: 25
+      };
+
+      function getModels() {
+        return [
+          { id: 'logistic', label: 'Логистичен растеж' },
+          { id: 'lotka', label: 'Хищник–жертва' },
+          { id: 'michaelis', label: 'Ензимна кинетика (М.–М.)' }
+        ];
+      }
+
+      function getMeta() {
+        if (state.model === 'logistic') {
+          return {
+            steps: [
+              '<strong>1. Задай среда и темп:</strong> Промени капацитета $K$, темпа на растеж $r$ и началния брой $N_0$.',
+              '<strong>2. Провери точката на прелом:</strong> При $N = K/2$ прирастът $\\frac{dN}{dt}$ е най-висок.',
+              '<strong>3. Запиши наблюдение:</strong> Премести курсора върху кривата и натисни „Запиши измерване“.'
+            ],
+            theoryHtml: `
+              <h3>Логистичен модел на растеж</h3>
+              <p class="muted small-text">Ограничените ресурси водят до насищане около капацитета $K$ на средата.</p>
+              <div class="formula-box">$$N(t) = \\frac{K}{1 + \\left(\\frac{K - N_0}{N_0}\\right)e^{-rt}}, \\qquad \\frac{dN}{dt} = rN\\left(1 - \\frac{N}{K}\\right)$$</div>
+            `,
+            task: {
+              q: 'Какво се случва с растежа на популацията, когато $N$ се доближи до капацитета $K$?',
+              options: [
+                { text: 'Темпът на нарастване намалява и кривата се приближава асимптотично до $K$', ok: true },
+                { text: 'Популацията започва да расте експоненциално без ограничение', ok: false },
+                { text: 'Началното число $N_0$ става отрицателно', ok: false }
+              ],
+              good: 'Вярно! Съпротивлението на средата $(1 - N/K)$ намалява прираста към нула при $N \\to K$.',
+              bad: 'Не съвсем. Погледни множителя $(1 - N/K)$ в уравнението за прираста.'
+            }
+          };
+        }
+
+        if (state.model === 'lotka') {
+          return {
+            steps: [
+              '<strong>1. Настрой взаимодействията:</strong> Промени размножаването на жертвите $\\alpha$ и смъртността на хищниците $\\gamma$.',
+              '<strong>2. Следи фазовия цикъл:</strong> Пикът на жертвите предхожда пика на хищниците във времето.',
+              '<strong>3. Сравни равновесната точка:</strong> Виж как популациите осцилират във времето.'
+            ],
+            theoryHtml: `
+              <h3>Система на Лотка–Волтера</h3>
+              <p class="muted small-text">Класически екологичен модел за колебанията на две взаимодействащи си популации.</p>
+              <div class="formula-box">$$\\frac{dx}{dt} = \\alpha x - \\beta xy, \\qquad \\frac{dy}{dt} = \\delta xy - \\gamma y$$</div>
+            `,
+            task: {
+              q: 'Защо пикът на хищниците в модела „хищник–жертва“ настъпва след пика на жертвите?',
+              options: [
+                { text: 'По-голямата численост на жертвите осигурява повече храна за нарастване на хищниците', ok: true },
+                { text: 'Хищниците се размножават само когато жертвите изчезнат', ok: false },
+                { text: 'Скоростта на жертвите не зависи от срещите с хищници', ok: false }
+              ],
+              good: 'Точно така! Изобилието от жертви повишава раждаемостта на хищниците със закъснение във фазата.',
+              bad: 'Помисли как числеността на жертвите влияе върху члена $\\delta xy$ при хищниците.'
+            }
+          };
+        }
+
+        return {
+          steps: [
+            '<strong>1. Задай $V_{\\max}$ и $K_m$:</strong> Промени максималната скорост и константата на Михаелис.',
+            '<strong>2. Наблюдавай насищането:</strong> При висока концентрация на субстрат $[\\text{S}]$ скоростта $v$ клони към $V_{\\max}$.',
+            '<strong>3. Открий $K_m$ графично:</strong> При $[\\text{S}] = K_m$ скоростта е точно $\\frac{1}{2}V_{\\max}$.'
+          ],
+          theoryHtml: `
+            <h3>Кинетика на Михаелис–Ментен</h3>
+            <p class="muted small-text">Описва зависимостта на началната скорост на ензимна реакция от концентрацията на субстрата $[\\text{S}]$.</p>
+            <div class="formula-box">$$v([\\text{S}]) = \\frac{V_{\\max}[\\text{S}]}{K_m + [\\text{S}]}, \\qquad v(K_m) = \\frac{V_{\\max}}{2}$$</div>
+          `,
+          task: {
+            q: 'Какъв е физическият смисъл на константата на Михаелис $K_m$?',
+            options: [
+              { text: 'Концентрацията на субстрата $[\\text{S}]$, при която скоростта на реакцията е половината от $V_{\\max}$', ok: true },
+              { text: 'Максималната възможна температура на ензима в градуси Целзий', ok: false },
+              { text: 'Времето, след което ензимът напълно се изразходва стехиометрично', ok: false }
+            ],
+            good: 'Точно така! При $[\\text{S}] = K_m$ получаваме $v = V_{\\max} K_m / (2K_m) = V_{\\max}/2$.',
+            bad: 'Провери какво се получава във формулата на Михаелис–Ментен, когато заместиш $[\\text{S}] = K_m$.'
+          }
+        };
+      }
+
+      function buildControls(container, makeSlider, rerenderAll) {
+        if (state.model === 'logistic') {
+          makeSlider(container, 'Капацитет на средата (K)', 250, 2000, 25, state.K, '', v => (state.K = v));
+          makeSlider(container, 'Темп на растеж (r)', 0.1, 1.2, 0.02, state.r, ' yr⁻¹', v => (state.r = v));
+          makeSlider(container, 'Начална численост (N₀)', 10, 400, 10, state.N0, '', v => (state.N0 = v));
+        } else if (state.model === 'lotka') {
+          makeSlider(container, 'Размножаване на жертви (α)', 0.2, 1.6, 0.05, state.alpha, '', v => (state.alpha = v));
+          makeSlider(container, 'Смъртност на хищници (γ)', 0.2, 1.4, 0.05, state.gamma, '', v => (state.gamma = v));
+          makeSlider(container, 'Начални жертви (x₀)', 10, 90, 5, state.prey0, '', v => (state.prey0 = v));
+          makeSlider(container, 'Начални хищници (y₀)', 2, 40, 2, state.pred0, '', v => (state.pred0 = v));
+        } else {
+          makeSlider(container, 'Максимална скорост (V_max)', 40, 250, 5, state.vmax, ' μM/min', v => (state.vmax = v));
+          makeSlider(container, 'Константа на Михаелис (Km)', 5, 80, 1, state.km, ' mM', v => (state.km = v));
+        }
+        rerenderAll();
+      }
+
+      function setModel(id) { state.model = id; }
+      function logisticAt(t) {
+        const { K, r, N0 } = state;
+        return K / (1 + ((K - N0) / N0) * Math.exp(-r * t));
+      }
+      function simulateLotka(steps = 240, dt = 0.05) {
+        let x = state.prey0;
+        let y = state.pred0;
+        const pts = [{ t: 0, x, y }];
+        for (let i = 1; i <= steps; i++) {
+          const dx = state.alpha * x - state.beta * x * y;
+          const dy = state.delta * x * y - state.gamma * y;
+          x = Math.max(0.1, x + dx * dt);
+          y = Math.max(0.1, y + dy * dt);
+          pts.push({ t: i * dt, x, y });
+        }
+        return pts;
+      }
+      function mmRate(s) {
+        return (state.vmax * s) / (state.km + s);
+      }
+
+      function draw(ctx, w, h, cursor) {
+        const pad = { l: 58, r: 24, t: 24, b: 38 };
+        const pw = w - pad.l - pad.r;
+        const ph = h - pad.t - pad.b;
+
+        if (state.model === 'logistic') {
+          const tMax = 16;
+          const yMax = Math.max(state.K * 1.15, state.N0 * 1.2);
+          const tCur = cursor.x * tMax;
+          const nCur = logisticAt(tCur);
+          const rateCur = state.r * nCur * (1 - nCur / state.K);
+
+          ctx.strokeStyle = 'rgba(34, 197, 94, 0.45)';
+          ctx.setLineDash([6, 6]);
+          const yK = pad.t + ph * (1 - state.K / yMax);
+          ctx.beginPath(); ctx.moveTo(pad.l, yK); ctx.lineTo(pad.l + pw, yK); ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.strokeStyle = '#22c55e';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let i = 0; i <= 180; i++) {
+            const t = (i / 180) * tMax;
+            const n = logisticAt(t);
+            const px = pad.l + (t / tMax) * pw;
+            const py = pad.t + ph * (1 - n / yMax);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          const dotX = pad.l + (tCur / tMax) * pw;
+          const dotY = pad.t + ph * (1 - nCur / yMax);
+          ctx.fillStyle = '#4ade80';
+          ctx.beginPath(); ctx.arc(dotX, dotY, 6, 0, Math.PI * 2); ctx.fill();
+
+          return {
+            kpis: [
+              ['Численост N(t)', `${nCur.toFixed(0)} при t = ${tCur.toFixed(1)}`],
+              ['Прираст dN/dt', `${rateCur.toFixed(1)} / год.`],
+              ['Капацитет K', `${state.K}`]
+            ],
+            formula: `$N(${tCur.toFixed(1)}) = \\frac{${state.K}}{1 + \\left(\\frac{${state.K}-${state.N0}}{${state.N0}}\\right)e^{-${state.r.toFixed(2)}\\cdot ${tCur.toFixed(1)}}} \\approx ${nCur.toFixed(0)}$`,
+            summaryParams: `K=${state.K}, r=${state.r}, N0=${state.N0}`,
+            summaryMetrics: `t=${tCur.toFixed(1)}, N=${nCur.toFixed(0)}, dN/dt=${rateCur.toFixed(1)}`
+          };
+        }
+
+        if (state.model === 'lotka') {
+          const series = simulateLotka(240, 0.05);
+          const maxVal = Math.max(...series.map(p => Math.max(p.x, p.y)), 20) * 1.1;
+          const tTotal = series[series.length - 1].t;
+          const idx = Math.min(series.length - 1, Math.max(0, Math.round(cursor.x * (series.length - 1))));
+          const cur = series[idx];
+
+          ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2.6; ctx.beginPath();
+          series.forEach((p, i) => {
+            const px = pad.l + (p.t / tTotal) * pw;
+            const py = pad.t + ph * (1 - p.x / maxVal);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+
+          ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2.6; ctx.beginPath();
+          series.forEach((p, i) => {
+            const px = pad.l + (p.t / tTotal) * pw;
+            const py = pad.t + ph * (1 - p.y / maxVal);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+
+          ctx.fillStyle = '#e2e8f0'; ctx.font = '12px sans-serif';
+          ctx.fillText('Зелено: жертви x(t)   |   Оранжево: хищници y(t)', pad.l + 8, pad.t + 14);
+
+          return {
+            kpis: [
+              ['Жертви x(t)', `${cur.x.toFixed(1)}`],
+              ['Хищници y(t)', `${cur.y.toFixed(1)}`],
+              ['Време t', `${cur.t.toFixed(1)} ед.`]
+            ],
+            formula: `$x(${cur.t.toFixed(1)}) = ${cur.x.toFixed(1)}, \\quad y(${cur.t.toFixed(1)}) = ${cur.y.toFixed(1)}, \\quad \\alpha=${state.alpha.toFixed(2)}, \\; \\gamma=${state.gamma.toFixed(2)}$`,
+            summaryParams: `α=${state.alpha}, γ=${state.gamma}, x0=${state.prey0}, y0=${state.pred0}`,
+            summaryMetrics: `t=${cur.t.toFixed(1)}, жертви=${cur.x.toFixed(1)}, хищници=${cur.y.toFixed(1)}`
+          };
+        }
+
+        const sMax = 120;
+        const vTop = state.vmax * 1.18;
+        const sCur = Math.max(0.5, cursor.x * sMax);
+        const vCur = mmRate(sCur);
+
+        const yVmax = pad.t + ph * (1 - state.vmax / vTop);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)'; ctx.setLineDash([6, 6]);
+        ctx.beginPath(); ctx.moveTo(pad.l, yVmax); ctx.lineTo(pad.l + pw, yVmax); ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 3; ctx.beginPath();
+        for (let i = 0; i <= 180; i++) {
+          const s = (i / 180) * sMax;
+          const v = mmRate(s);
+          const px = pad.l + (s / sMax) * pw;
+          const py = pad.t + ph * (1 - v / vTop);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        const dotX = pad.l + (sCur / sMax) * pw;
+        const dotY = pad.t + ph * (1 - vCur / vTop);
+        ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.arc(dotX, dotY, 6, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#94a3b8'; ctx.font = '12px sans-serif';
+        ctx.fillText(`Vmax = ${state.vmax}`, pad.l + 8, yVmax - 6);
+        ctx.fillText('Субстрат [S] (mM)', pad.l + pw - 105, h - 10);
+
+        return {
+          kpis: [
+            ['Скорост v([S])', `${vCur.toFixed(1)} μM/min`],
+            ['Субстрат [S]', `${sCur.toFixed(1)} mM`],
+            ['Константа Km', `${state.km} mM`]
+          ],
+          formula: `$v(${sCur.toFixed(1)}) = \\frac{${state.vmax}\\cdot ${sCur.toFixed(1)}}{${state.km} + ${sCur.toFixed(1)}} \\approx ${vCur.toFixed(1)}\\text{ }\\mu\\text{M/min}$`,
+          summaryParams: `Vmax=${state.vmax}, Km=${state.km}`,
+          summaryMetrics: `[S]=${sCur.toFixed(1)}mM, v=${vCur.toFixed(1)}`
+        };
+      }
+
+      return { subjectLabel: 'Биология', getModels, getMeta, buildControls, setModel, draw };
+    })();
+
+    window.ChemLab = (function () {
+      const state = {
+        model: 'equilibrium',
+        Kc: 2.5,
+        A0: 1.5,
+        B0: 1.5,
+        acidConc: 0.1,
+        baseConc: 0.1,
+        addedBaseMl: 25,
+        arrA: 25,
+        eaKj: 52,
+        tempK: 310
+      };
+
+      function getModels() {
+        return [
+          { id: 'equilibrium', label: 'Химично равновесие' },
+          { id: 'titration', label: 'Титруване и pH' },
+          { id: 'arrhenius', label: 'Скорост и Арениус' }
+        ];
+      }
+
+      function getMeta() {
+        if (state.model === 'equilibrium') {
+          return {
+            steps: [
+              '<strong>1. Задай начални концентрации:</strong> Промени $[\\text{A}]_0$, $[\\text{B}]_0$ и константата $K_c$.',
+              '<strong>2. Следи приближаването към равновесие:</strong> Виж как намаляват реагентите и растат продуктите.',
+              '<strong>3. Сравни $Q_c$ и $K_c$:</strong> Провери кога системата достига равновесно състояние.'
+            ],
+            theoryHtml: `
+              <h3>Закон за действие на масите и равновесие</h3>
+              <p class="muted small-text">При равновесие концентрациите остават постоянни, защото правата и обратната скорост се изравняват.</p>
+              <div class="formula-box">$$K_c = \\frac{[\\text{C}][\\text{D}]}{[\\text{A}][\\text{B}]}, \\qquad Q_c = \\frac{[\\text{C}]_{\\text{тек}}[\\text{D}]_{\\text{тек}}}{[\\text{A}]_{\\text{тек}}[\\text{B}]_{\\text{тек}}}$$</div>
+            `,
+            task: {
+              q: 'Какво означава голяма стойност на равновесната константа ($K_c \\gg 1$)?',
+              options: [
+                { text: 'При равновесие преобладават продуктите на правата реакция', ok: true },
+                { text: 'Реакцията въобще не протича', ok: false },
+                { text: 'Концентрацията на продуктите винаги е нула', ok: false }
+              ],
+              good: 'Вярно! Колкото по-голямо е $K_c$, толкова по-силно равновесието е изместено към продуктите.',
+              bad: 'Помисли кое е в числителя на $K_c$ — продуктите или изходните вещества.'
+            }
+          };
+        }
+
+        if (state.model === 'titration') {
+          return {
+            steps: [
+              '<strong>1. Задай обема добавена основа:</strong> Плъзни $V_{\\text{NaOH}}$ около точката на еквивалентност ($25\\text{ mL}$ при равни концентрации).',
+              '<strong>2. Наблюдавай скока на pH:</strong> Червената точка показва текущото pH на разтвора.',
+              '<strong>3. Анализирай кривата на титруване:</strong> Виж разликата между киселинна, еквивалентна и алкална област.'
+            ],
+            theoryHtml: `
+              <h3>Водороден показател и титруване</h3>
+              <p class="muted small-text">При титруване на силна киселина със силна основа pH нараства рязко около еквивалентния пункт.</p>
+              <div class="formula-box">$$\\text{pH} = -\\log_{10}[\\text{H}_3\\text{O}^+], \\qquad \\text{pH} + \\text{pOH} = 14\\text{ (при }25^\\circ\\text{C)}$$</div>
+            `,
+            task: {
+              q: 'Какво е pH при еквивалентния пункт при титруване на силна киселина със силна основа (при $25^\\circ\\text{C}$)?',
+              options: [
+                { text: '$\\text{pH} = 7.0$ (неутрална среда)', ok: true },
+                { text: '$\\text{pH} = 1.0$ (силно киселинна среда)', ok: false },
+                { text: '$\\text{pH} = 13.5$ (силно алкална среда)', ok: false }
+              ],
+              good: 'Точно така! Йоните на силна киселина и силна основа се неутрализират напълно до $\\text{pH} = 7.0$ при $25^\\circ\\text{C}$.',
+              bad: 'При пълна неутрализация между силна киселина и силна основа при $25^\\circ\\text{C}$ разтворът е неутрален.'
+            }
+          };
+        }
+
+        return {
+          steps: [
+            '<strong>1. Промени активиращата енергия $E_a$:</strong> По-ниската $E_a$ (например при катализатор) увеличава скоростната константа $k$.',
+            '<strong>2. Промени температурата $T$ (в K):</strong> По-високата температура увеличава дела на молекулите с енергия над бариерата $E_a$.',
+            '<strong>3. Следи кривата $k(T)$:</strong> Виж експоненциалния ефект на температурата.'
+          ],
+          theoryHtml: `
+            <h3>Уравнение на Арениус</h3>
+            <p class="muted small-text">Показва как скоростната константа $k$ зависи от температурата $T$ и активиращата енергия $E_a$ ($R = 8.314\\text{ J/(mol}\\cdot\\text{K)}$).</p>
+            <div class="formula-box">$$k(T) = A\\exp\\left(-\\frac{E_a}{RT}\\right)$$</div>
+          `,
+          task: {
+            q: 'Как влияе намаляването на активиращата енергия $E_a$ (например чрез катализатор) върху скоростната константа $k$ при постоянна температура?',
+            options: [
+              { text: 'Скоростната константа $k$ нараства, защото енергийната бариера е по-ниска', ok: true },
+              { text: 'Скоростната константа $k$ винаги става отрицателна', ok: false },
+              { text: 'Активиращата енергия не участва в зависимостта на $k$', ok: false }
+            ],
+            good: 'Вярно! По-малката $E_a$ в показателя $-E_a/(RT)$ увеличава стойността на експонентата и на $k$.',
+            bad: 'Виж знака минус пред $E_a$ в експонентата $\\exp(-E_a/(RT))$.'
+          }
+        };
+      }
+
+      function buildControls(container, makeSlider, rerenderAll) {
+        if (state.model === 'equilibrium') {
+          makeSlider(container, 'Константа на равновесие (Kc)', 0.2, 8.0, 0.1, state.Kc, '', v => (state.Kc = v));
+          makeSlider(container, 'Начална [A]₀', 0.2, 3.0, 0.1, state.A0, ' M', v => (state.A0 = v));
+          makeSlider(container, 'Начална [B]₀', 0.2, 3.0, 0.1, state.B0, ' M', v => (state.B0 = v));
+        } else if (state.model === 'titration') {
+          makeSlider(container, 'Добавен обем основа (V_base)', 0, 50, 0.5, state.addedBaseMl, ' mL', v => (state.addedBaseMl = v));
+          makeSlider(container, 'Концентрация на киселината', 0.05, 0.2, 0.01, state.acidConc, ' M', v => (state.acidConc = v));
+          makeSlider(container, 'Концентрация на основата', 0.05, 0.2, 0.01, state.baseConc, ' M', v => (state.baseConc = v));
+        } else {
+          makeSlider(container, 'Активираща енергия (Ea)', 20, 110, 2, state.eaKj, ' kJ/mol', v => (state.eaKj = v));
+          makeSlider(container, 'Температура (T)', 273, 400, 2, state.tempK, ' K', v => (state.tempK = v));
+          makeSlider(container, 'Пред-експоненциален фактор (A)', 5, 100, 5, state.arrA, '', v => (state.arrA = v));
+        }
+        rerenderAll();
+      }
+
+      function setModel(id) { state.model = id; }
+      function eqShift() {
+        const aQuad = state.Kc - 1;
+        const bQuad = -state.Kc * (state.A0 + state.B0);
+        const cQuad = state.Kc * state.A0 * state.B0;
+        const maxX = Math.min(state.A0, state.B0);
+        if (Math.abs(aQuad) < 1e-6) return Math.min(maxX, cQuad / Math.max(1e-6, -bQuad));
+        const disc = Math.max(0, bQuad * bQuad - 4 * aQuad * cQuad);
+        const r1 = (-bQuad - Math.sqrt(disc)) / (2 * aQuad);
+        const r2 = (-bQuad + Math.sqrt(disc)) / (2 * aQuad);
+        const valid = [r1, r2].filter(v => v >= 0 && v <= maxX);
+        return valid.length ? valid[0] : Math.max(0, Math.min(maxX, r1));
+      }
+      function phAtVol(vBaseMl) {
+        const vAcidMl = 25;
+        const molAcid = state.acidConc * (vAcidMl / 1000);
+        const molBase = state.baseConc * (vBaseMl / 1000);
+        const totalL = (vAcidMl + vBaseMl) / 1000;
+        if (molAcid > molBase) {
+          const h = (molAcid - molBase) / totalL;
+          return Math.max(0, Math.min(14, -Math.log10(Math.max(1e-14, h))));
+        }
+        if (molBase > molAcid) {
+          const oh = (molBase - molAcid) / totalL;
+          const poh = -Math.log10(Math.max(1e-14, oh));
+          return Math.max(0, Math.min(14, 14 - poh));
+        }
+        return 7.0;
+      }
+      function arrheniusK(tKelvin) {
+        return state.arrA * Math.exp(-(state.eaKj * 1000) / (8.314 * Math.max(1, tKelvin)));
+      }
+
+      function draw(ctx, w, h, cursor) {
+        const pad = { l: 56, r: 24, t: 24, b: 36 };
+        const pw = w - pad.l - pad.r;
+        const ph = h - pad.t - pad.b;
+
+        if (state.model === 'equilibrium') {
+          const xEq = eqShift();
+          const maxC = Math.max(state.A0, state.B0, xEq, 0.5) * 1.15;
+          const tau = Math.min(1, Math.max(0.05, cursor.x));
+          const xNow = xEq * (1 - Math.exp(-4.5 * tau));
+          const aNow = Math.max(0.001, state.A0 - xNow);
+          const bNow = Math.max(0.001, state.B0 - xNow);
+          const qc = (xNow * xNow) / (aNow * bNow);
+
+          const curves = [
+            { color: '#f59e0b', fn: u => state.A0 - xEq * (1 - Math.exp(-4.5 * u)) },
+            { color: '#38bdf8', fn: u => xEq * (1 - Math.exp(-4.5 * u)) }
+          ];
+          curves.forEach(c => {
+            ctx.strokeStyle = c.color; ctx.lineWidth = 2.8; ctx.beginPath();
+            for (let i = 0; i <= 120; i++) {
+              const u = i / 120;
+              const px = pad.l + u * pw;
+              const py = pad.t + ph * (1 - c.fn(u) / maxC);
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          });
+          ctx.fillStyle = '#e2e8f0'; ctx.font = '12px sans-serif';
+          ctx.fillText('Жълто: [A](t)   |   Синьо: [C]=[D](t)   (mol/dm³)', pad.l + 8, pad.t + 14);
+
+          return {
+            kpis: [
+              ['Равновесно [C]', `${xEq.toFixed(2)} M`],
+              ['Текущо Qc', `${qc.toFixed(2)}`],
+              ['Константа Kc', `${state.Kc.toFixed(2)}`]
+            ],
+            formula: `$K_c = ${state.Kc.toFixed(2)}, \\quad Q_c(\\text{тек}) = ${qc.toFixed(2)}, \\quad [\\text{A}]_{\\text{равн}} = ${(state.A0 - xEq).toFixed(2)}\\text{ M}$`,
+            summaryParams: `Kc=${state.Kc}, [A]0=${state.A0}, [B]0=${state.B0}`,
+            summaryMetrics: `[C]_eq=${xEq.toFixed(2)}M, Qc=${qc.toFixed(2)}`
+          };
+        }
+
+        if (state.model === 'titration') {
+          const curPh = phAtVol(state.addedBaseMl);
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3; ctx.beginPath();
+          for (let i = 0; i <= 100; i++) {
+            const vol = (i / 100) * 50;
+            const valPh = phAtVol(vol);
+            const px = pad.l + (vol / 50) * pw;
+            const py = pad.t + ph * (1 - valPh / 14);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          const dotX = pad.l + (state.addedBaseMl / 50) * pw;
+          const dotY = pad.t + ph * (1 - curPh / 14);
+          ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(dotX, dotY, 6, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = '#94a3b8'; ctx.font = '12px sans-serif';
+          ctx.fillText('0 mL', pad.l, h - 10);
+          ctx.fillText('25 mL (екв.)', pad.l + pw * 0.45, h - 10);
+          ctx.fillText('50 mL', pad.l + pw - 35, h - 10);
+
+          return {
+            kpis: [
+              ['Текущо pH', `${curPh.toFixed(2)}`],
+              ['Добавена основа', `${state.addedBaseMl.toFixed(1)} mL`],
+              ['Среда', curPh < 6.8 ? 'Киселинна' : curPh > 7.2 ? 'Алкална' : 'Неутрална']
+            ],
+            formula: `$V_{\\text{осн}} = ${state.addedBaseMl.toFixed(1)}\\text{ mL} \\implies \\text{pH} = ${curPh.toFixed(2)}$`,
+            summaryParams: `V_base=${state.addedBaseMl}mL, Ca=${state.acidConc}M, Cb=${state.baseConc}M`,
+            summaryMetrics: `pH=${curPh.toFixed(2)}`
+          };
+        }
+
+        const tMin = 273, tMax = 400;
+        const kCur = arrheniusK(state.tempK);
+        const kMaxScale = Math.max(arrheniusK(tMax) * 1.15, 1e-4);
+
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3; ctx.beginPath();
+        for (let i = 0; i <= 140; i++) {
+          const tK = tMin + (i / 140) * (tMax - tMin);
+          const kval = arrheniusK(tK);
+          const px = pad.l + ((tK - tMin) / (tMax - tMin)) * pw;
+          const py = pad.t + ph * (1 - kval / kMaxScale);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        const dotX = pad.l + ((state.tempK - tMin) / (tMax - tMin)) * pw;
+        const dotY = pad.t + ph * (1 - kCur / kMaxScale);
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(dotX, dotY, 6, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#94a3b8'; ctx.font = '12px sans-serif';
+        ctx.fillText('273 K', pad.l, h - 10);
+        ctx.fillText(`T = ${state.tempK} K`, dotX - 20, h - 10);
+        ctx.fillText('400 K', pad.l + pw - 36, h - 10);
+
+        return {
+          kpis: [
+            ['Константа k(T)', `${kCur.toExponential(2)}`],
+            ['Енергия Ea', `${state.eaKj} kJ/mol`],
+            ['Температура T', `${state.tempK} K`]
+          ],
+          formula: `$k(${state.tempK}\\text{ K}) = ${state.arrA}\\exp\\!\\left(-\\frac{${state.eaKj}\\cdot 10^3}{8.314\\cdot ${state.tempK}}\\right) \\approx ${kCur.toExponential(2)}$`,
+          summaryParams: `Ea=${state.eaKj}kJ, T=${state.tempK}K, A=${state.arrA}`,
+          summaryMetrics: `k=${kCur.toExponential(2)}`
+        };
+      }
+
+      return { subjectLabel: 'Химия', getModels, getMeta, buildControls, setModel, draw };
+    })();
+
+    window.MathLab = (function () {
+      const state = {
+        model: 'geometric',
+        a: 1.8,
+        b: 1.3,
+        x0: 1.1,
+        dxSec: 0.8,
+        v0: 14.0,
+        acc: -3.2,
+        tMech: 2.0,
+        lissA: 3.0,
+        lissB: 4.0,
+        delta: 1.57,
+        fourierTerms: 5,
+        fourierFreq: 1.5
+      };
+
+      function getModels() {
+        return [
+          { id: 'geometric', label: 'Геометричен смисъл (допирателна и секуща)' },
+          { id: 'mechanical', label: 'Механичен смисъл (път, скорост, ускорение)' },
+          { id: 'lissajous', label: 'Лисажу (параметрична)' },
+          { id: 'fourier', label: 'Ред на Фурие (правоъгълна)' }
+        ];
+      }
+
+      function getMeta() {
+        if (state.model === 'geometric') {
+          return {
+            steps: [
+              '<strong>1. Секуща към допирателна:</strong> Намали $\\Delta x$ към $0$ — пунктираната секуща преминава гранично в розовата допирателна с наклон $k_{\\text{доп}} = f\'(x_0) = \\tan\\varphi$.',
+              '<strong>2. Настрой $f(x) = a\\sin(bx)$ и $x_0$:</strong> Наблюдавай ъгъла на наклона $\\varphi$ и наклона на допирателната.',
+              '<strong>3. Интегрална връзка:</strong> Синята площ показва определения интеграл $\\int_{x_0}^{3.2} f(x)\\,dx$.'
+            ],
+            theoryHtml: `
+              <h3>Геометричен смисъл на производната</h3>
+              <p class="muted small-text">Производната $f'(x_0)$ е угловият коефициент (наклонът) на допирателната към графиката на $f$ в точката $(x_0, f(x_0))$, равен на $\\tan\\varphi$.</p>
+              <div class="formula-box">$$k_{\\text{доп}} = f'(x_0) = \\lim_{\\Delta x \\to 0} \\frac{f(x_0 + \\Delta x) - f(x_0)}{\\Delta x} = \\tan\\varphi$$</div>
+            `,
+            task: {
+              q: 'Какъв е геометричният смисъл на производната $f\'(x_0)$ в точка $x_0$?',
+              options: [
+                { text: 'Наклонът (угловият коефициент $k = \\tan\\varphi$) на допирателната към графиката в точката $(x_0, f(x_0))$', ok: true },
+                { text: 'Дължината на дъгата на графиката от $0$ до $x_0$', ok: false },
+                { text: 'Радиусът на окръжността, вписана под графиката', ok: false }
+              ],
+              good: 'Точно така! Производната в точка $x_0$ дава наклона на допирателната — границата на наклоните на секущите при $\\Delta x \\to 0$.',
+              bad: 'Помисли за връзката между секущата през $(x_0, f(x_0))$ и $(x_0 + \\Delta x, f(x_0 + \\Delta x))$ и допирателната при $\\Delta x \\to 0$.'
+            }
+          };
+        }
+
+        if (state.model === 'mechanical') {
+          return {
+            steps: [
+              '<strong>1. Първа и втора производна в механиката:</strong> Пътят е $s(t)$, моментната скорост е първата производна $v(t) = s\'(t)$, а ускорението — втората производна $a(t) = v\'(t) = s\'\'(t)$.',
+              '<strong>2. Промени $v_0$, $a_{\\text{уск}}$ и времето $t$:</strong> Наблюдавай графиките на $s(t)$ и $v(t)$ и движението по траекторията отдолу.',
+              '<strong>3. Сравни знак на $v(t)$ и $a(t)$:</strong> Еднакъв знак ускорява движението, противоположен знак го забавя.'
+            ],
+            theoryHtml: `
+              <h3>Механичен смисъл на производната</h3>
+              <p class="muted small-text">При праволинейно движение $s(t)$ моментната скорост е производната на пътя по времето, а ускорението — втората производна на пътя.</p>
+              <div class="formula-box">$$s(t) = v_0 t + \\frac{1}{2}a_{\\text{уск}}t^2, \\qquad v(t) = s'(t) = v_0 + a_{\\text{уск}}t, \\qquad a(t) = s''(t) = a_{\\text{уск}}$$</div>
+            `,
+            task: {
+              q: 'Ако законът за пътя е $s(t) = 12t - 2t^2$ (в метри и секунди), каква е моментната скорост в $t = 2\\text{ s}$?',
+              options: [
+                { text: '$v(2) = s\'(2) = 12 - 4(2) = 4\\text{ m/s}$', ok: true },
+                { text: '$v(2) = s(2) = 16\\text{ m/s}$', ok: false },
+                { text: '$v(2) = s\'\'(2) = -4\\text{ m/s}$', ok: false }
+              ],
+              good: 'Вярно! Скоростта е първата производна: $s\'(t) = 12 - 4t$, и при $t = 2\\text{ s}$ получаваме $v(2) = 4\\text{ m/s}$.',
+              bad: 'Намери първата производна $s\'(t)$ на функцията $s(t) = 12t - 2t^2$ и замести $t = 2$.'
+            }
+          };
+        }
+
+        if (state.model === 'lissajous') {
+          return {
+            steps: [
+              '<strong>1. Задай честотното отношение $A:B$:</strong> Промени параметрите $A$ и $B$ на параметричните уравнения.',
+              '<strong>2. Промени фазовото отместване $\\delta$:</strong> Наблюдавай как фигурата на Лисажу променя формата си.',
+              '<strong>3. Проследи движението по кривата:</strong> Точката показва текущото положение $(x(t), y(t))$.'
+            ],
+            theoryHtml: `
+              <h3>Параметрични криви на Лисажу</h3>
+              <p class="muted small-text">Използват се при изследване на хармонични трептения и осцилоскопни сигнали.</p>
+              <div class="formula-box">$$x(t) = \\sin(At + \\delta), \\qquad y(t) = \\sin(Bt)$$</div>
+            `,
+            task: {
+              q: 'Какво се променя най-пряко при промяна на параметъра $\\delta$ във $x(t) = \\sin(At + \\delta)$?',
+              options: [
+                { text: 'Началното фазово отместване между двете перпендикулярни трептения', ok: true },
+                { text: 'Броят на страните на координатната мрежа', ok: false },
+                { text: 'Стойността на числото $\\pi$', ok: false }
+              ],
+              good: 'Точно така! $\\delta$ задава фазовата разлика между двете трептения.',
+              bad: 'Виж къде стои $\\delta$ — вътре в аргумента на синуса за $x(t)$.'
+            }
+          };
+        }
+
+        return {
+          steps: [
+            '<strong>1. Увеличи броя хармоници $N$:</strong> Плъзни $N$ от $1$ до $15$ и виж как сумата от нечетни синусоиди приближава правоъгълна вълна.',
+            '<strong>2. Промени основната честота $\\omega$:</strong> Настрой честотата на трептене.',
+            '<strong>3. Сравни приближението:</strong> По-големият брой членове изостря преходите.'
+          ],
+          theoryHtml: `
+            <h3>Разлагане в ред на Фурие (правоъгълна функция)</h3>
+            <p class="muted small-text">Всяка периодична функция с подходящи свойства може да се представи като сума от хармонични функции.</p>
+            <div class="formula-box">$$S_N(x) = \\frac{4}{\\pi}\\sum_{k=0}^{N-1} \\frac{\\sin\\big((2k+1)\\omega x\\big)}{2k+1}$$</div>
+          `,
+          task: {
+            q: 'Кои хармоници участват в разлагането на симетрична правоъгълна вълна около нулата?',
+            options: [
+              { text: 'Само нечетните кратни на основната честота: $\\omega, 3\\omega, 5\\omega, \\dots$', ok: true },
+              { text: 'Само четните кратни: $2\\omega, 4\\omega, 6\\omega, \\dots$', ok: false },
+              { text: 'Само константна функция без синуси', ok: false }
+            ],
+            good: 'Точно така! Нечетната симетрия на правоъгълната вълна води до коефициенти само при нечетните индекси $2k+1$.',
+            bad: 'Погледни индекса $(2k+1)$ във формулата: при $k=0,1,2$ се получават $1, 3, 5$.'
+          }
+        };
+      }
+
+      function buildControls(container, makeSlider, rerenderAll) {
+        if (state.model === 'geometric') {
+          makeSlider(container, 'Амплитуда (a)', 0.5, 2.8, 0.1, state.a, '', v => (state.a = v));
+          makeSlider(container, 'Честота (b)', 0.5, 2.5, 0.1, state.b, '', v => (state.b = v));
+          makeSlider(container, 'Точка x₀', -1.5, 2.8, 0.1, state.x0, '', v => (state.x0 = v));
+          makeSlider(container, 'Прираст на секущата (Δx)', 0.05, 1.6, 0.05, state.dxSec, '', v => (state.dxSec = v));
+        } else if (state.model === 'mechanical') {
+          makeSlider(container, 'Начална скорост (v₀)', -15, 25, 0.5, state.v0, ' m/s', v => (state.v0 = v));
+          makeSlider(container, 'Ускорение (a_уск)', -10, 10, 0.2, state.acc, ' m/s²', v => (state.acc = v));
+          makeSlider(container, 'Момент време (t)', 0, 6, 0.1, state.tMech, ' s', v => (state.tMech = v));
+        } else if (state.model === 'lissajous') {
+          makeSlider(container, 'Параметър A (по x)', 1, 7, 1, state.lissA, '', v => (state.lissA = v));
+          makeSlider(container, 'Параметър B (по y)', 1, 7, 1, state.lissB, '', v => (state.lissB = v));
+          makeSlider(container, 'Фаза δ', 0, 3.14, 0.05, state.delta, ' rad', v => (state.delta = v));
+        } else {
+          makeSlider(container, 'Брой хармоници (N)', 1, 15, 1, state.fourierTerms, '', v => (state.fourierTerms = v));
+          makeSlider(container, 'Основна честота (ω)', 0.5, 3.0, 0.1, state.fourierFreq, ' rad/s', v => (state.fourierFreq = v));
+        }
+        rerenderAll();
+      }
+
+      function setModel(id) { state.model = id; }
+      function fourierVal(x) {
+        let sum = 0;
+        for (let k = 0; k < state.fourierTerms; k++) {
+          const n = 2 * k + 1;
+          sum += Math.sin(n * state.fourierFreq * x) / n;
+        }
+        return (4 / Math.PI) * sum;
+      }
+
+      function draw(ctx, w, h, cursor, simTime) {
+        const pad = { l: 52, r: 24, t: 24, b: 36 };
+        const pw = w - pad.l - pad.r;
+        const ph = h - pad.t - pad.b;
+
+        if (state.model === 'geometric') {
+          const xMin = -2.0, xMax = 4.0, yMin = -3.4, yMax = 3.4;
+          const toX = x => pad.l + ((x - xMin) / (xMax - xMin)) * pw;
+          const toY = y => pad.t + (1 - (y - yMin) / (yMax - yMin)) * ph;
+
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+          ctx.beginPath();
+          ctx.moveTo(pad.l, toY(0)); ctx.lineTo(pad.l + pw, toY(0));
+          ctx.moveTo(toX(0), pad.t); ctx.lineTo(toX(0), pad.t + ph);
+          ctx.stroke();
+
+          const xA = Math.min(state.x0, 3.2);
+          const xB = Math.max(state.x0, 3.2);
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+          ctx.beginPath();
+          ctx.moveTo(toX(xA), toY(0));
+          let area = 0;
+          const nSeg = 140;
+          const stepX = (xB - xA) / nSeg;
+          for (let i = 0; i <= nSeg; i++) {
+            const x = xA + i * stepX;
+            const y = state.a * Math.sin(state.b * x);
+            ctx.lineTo(toX(x), toY(y));
+            if (i < nSeg) area += y * stepX;
+          }
+          ctx.lineTo(toX(xB), toY(0));
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath();
+          for (let i = 0; i <= 220; i++) {
+            const x = xMin + (i / 220) * (xMax - xMin);
+            const y = state.a * Math.sin(state.b * x);
+            if (i === 0) ctx.moveTo(toX(x), toY(y)); else ctx.lineTo(toX(x), toY(y));
+          }
+          ctx.stroke();
+
+          const y0 = state.a * Math.sin(state.b * state.x0);
+          const deriv = state.a * state.b * Math.cos(state.b * state.x0);
+          const angleDeg = (Math.atan(deriv) * 180) / Math.PI;
+          const x1 = state.x0 + state.dxSec;
+          const y1 = state.a * Math.sin(state.b * x1);
+          const kSec = (y1 - y0) / (x1 - state.x0);
+
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.8; ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          ctx.moveTo(toX(xMin), toY(y0 + kSec * (xMin - state.x0)));
+          ctx.lineTo(toX(xMax), toY(y0 + kSec * (xMax - state.x0)));
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 2.4; ctx.beginPath();
+          ctx.moveTo(toX(xMin), toY(y0 + deriv * (xMin - state.x0)));
+          ctx.lineTo(toX(xMax), toY(y0 + deriv * (xMax - state.x0)));
+          ctx.stroke();
+
+          ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(toX(x1), toY(y1), 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(toX(state.x0), toY(y0), 6.5, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = '#e2e8f0'; ctx.font = '12px sans-serif';
+          ctx.fillText('Розово: допирателна k = f\'(x₀)   |   Жълто пунктирано: секуща', pad.l + 8, pad.t + 14);
+
+          return {
+            kpis: [
+              ['Наклон k = f\'(x₀)', `${deriv.toFixed(2)} (φ = ${angleDeg.toFixed(1)}°)`],
+              ['Секуща k_сек', `${kSec.toFixed(2)} (Δx=${state.dxSec.toFixed(2)})`],
+              ['Точка (x₀, f(x₀))', `(${state.x0.toFixed(1)}, ${y0.toFixed(2)})`]
+            ],
+            formula: `$k_{\\text{доп}} = f'(${state.x0.toFixed(1)}) = ${deriv.toFixed(2)} = \\tan(${angleDeg.toFixed(1)}^\\circ), \\quad k_{\\text{сек}} = ${kSec.toFixed(2)}, \\quad \\int_{${xA.toFixed(1)}}^{${xB.toFixed(1)}} f(x)\\,dx \\approx ${area.toFixed(2)}$`,
+            summaryParams: `a=${state.a}, b=${state.b}, x0=${state.x0}, Δx=${state.dxSec}`,
+            summaryMetrics: `k_доп=${deriv.toFixed(2)}, φ=${angleDeg.toFixed(1)}°, k_сек=${kSec.toFixed(2)}`
+          };
+        }
+
+        if (state.model === 'mechanical') {
+          const tMax = 6.0;
+          const trackH = 68;
+          const plotTop = pad.t;
+          const plotH = Math.max(120, ph - trackH - 18);
+
+          const sAt = t => state.v0 * t + 0.5 * state.acc * t * t;
+          const vAt = t => state.v0 + state.acc * t;
+
+          const sampleTimes = [];
+          for (let i = 0; i <= 120; i++) sampleTimes.push((i / 120) * tMax);
+          const maxAbsSV = Math.max(12, ...sampleTimes.map(t => Math.max(Math.abs(sAt(t)), Math.abs(vAt(t))))) * 1.15;
+
+          const toX = t => pad.l + (t / tMax) * pw;
+          const toY = val => plotTop + plotH * 0.5 - (val / maxAbsSV) * (plotH * 0.44);
+
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+          ctx.beginPath(); ctx.moveTo(pad.l, toY(0)); ctx.lineTo(pad.l + pw, toY(0)); ctx.stroke();
+
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6; ctx.beginPath();
+          sampleTimes.forEach((t, i) => {
+            const px = toX(t), py = toY(sAt(t));
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+
+          ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2.6; ctx.beginPath();
+          sampleTimes.forEach((t, i) => {
+            const px = toX(t), py = toY(vAt(t));
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+
+          const sCur = sAt(state.tMech);
+          const vCur = vAt(state.tMech);
+          const aCur = state.acc;
+
+          ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(toX(state.tMech), toY(sCur), 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.arc(toX(state.tMech), toY(vCur), 5.5, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = '#e2e8f0'; ctx.font = '12px sans-serif';
+          ctx.fillText('Синьо: път s(t) [m]   |   Зелено: скорост v(t) = s\'(t) [m/s]', pad.l + 8, plotTop + 14);
+
+          const trackY = plotTop + plotH + 34;
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+          ctx.beginPath(); ctx.moveTo(pad.l, trackY); ctx.lineTo(pad.l + pw, trackY); ctx.stroke();
+
+          const sSpan = Math.max(20, maxAbsSV);
+          const bodyX = Math.min(pad.l + pw - 10, Math.max(pad.l + 10, pad.l + pw * 0.5 + (sCur / sSpan) * (pw * 0.42)));
+
+          ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(bodyX, trackY, 8, 0, Math.PI * 2); ctx.fill();
+
+          const vArrowLen = Math.max(-65, Math.min(65, vCur * 2.2));
+          ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(bodyX, trackY - 14); ctx.lineTo(bodyX + vArrowLen, trackY - 14); ctx.stroke();
+
+          ctx.fillStyle = '#94a3b8'; ctx.font = '11px sans-serif';
+          ctx.fillText(`Траектория на тялото при t = ${state.tMech.toFixed(1)} s (стрелка горе: вектор на скоростта v(t))`, pad.l, trackY + 20);
+
+          return {
+            kpis: [
+              ['Път s(t)', `${sCur.toFixed(2)} m`],
+              ['Скорост v(t) = s\'(t)', `${vCur.toFixed(2)} m/s`],
+              ['Ускорение a(t) = s\'\'(t)', `${aCur.toFixed(2)} m/s²`]
+            ],
+            formula: `$s(${state.tMech.toFixed(1)}) = ${sCur.toFixed(2)}\\text{ m}, \\quad v(${state.tMech.toFixed(1)}) = s'(${state.tMech.toFixed(1)}) = ${vCur.toFixed(2)}\\text{ m/s}, \\quad a = s''(t) = ${aCur.toFixed(2)}\\text{ m/s}^2$`,
+            summaryParams: `v0=${state.v0}, a=${state.acc}, t=${state.tMech}`,
+            summaryMetrics: `s=${sCur.toFixed(2)}m, v=${vCur.toFixed(2)}m/s, a=${aCur.toFixed(2)}m/s²`
+          };
+        }
+
+        if (state.model === 'lissajous') {
+          const cx = pad.l + pw * 0.5, cy = pad.t + ph * 0.5, rad = Math.min(pw, ph) * 0.4;
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6; ctx.beginPath();
+          for (let i = 0; i <= 360; i++) {
+            const t = (i / 360) * Math.PI * 2;
+            const px = cx + Math.sin(state.lissA * t + state.delta) * rad;
+            const py = cy + Math.sin(state.lissB * t) * rad;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          const curX = cx + Math.sin(state.lissA * simTime + state.delta) * rad;
+          const curY = cy + Math.sin(state.lissB * simTime) * rad;
+          ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(curX, curY, 6, 0, Math.PI * 2); ctx.fill();
+
+          return {
+            kpis: [
+              ['Честота A', `${state.lissA}`],
+              ['Честота B', `${state.lissB}`],
+              ['Фаза δ', `${state.delta.toFixed(2)} rad`]
+            ],
+            formula: `$x(t) = \\sin(${state.lissA}t + ${state.delta.toFixed(2)}), \\qquad y(t) = \\sin(${state.lissB}t)$`,
+            summaryParams: `A=${state.lissA}, B=${state.lissB}, δ=${state.delta.toFixed(2)}`,
+            summaryMetrics: `отношение ${state.lissA}:${state.lissB}`
+          };
+        }
+
+        const xMin = -4.0, xMax = 4.0, yMin = -1.5, yMax = 1.5;
+        const toX = x => pad.l + ((x - xMin) / (xMax - xMin)) * pw;
+        const toY = y => pad.t + (1 - (y - yMin) / (yMax - yMin)) * ph;
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.beginPath();
+        ctx.moveTo(pad.l, toY(0)); ctx.lineTo(pad.l + pw, toY(0));
+        ctx.moveTo(toX(0), pad.t); ctx.lineTo(toX(0), pad.t + ph);
+        ctx.stroke();
+
+        const xProbe = xMin + cursor.x * (xMax - xMin);
+        const yProbe = fourierVal(xProbe);
+
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath();
+        for (let i = 0; i <= 320; i++) {
+          const x = xMin + (i / 320) * (xMax - xMin);
+          const y = fourierVal(x);
+          const px = toX(x), py = toY(y);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(toX(xProbe), toY(yProbe), 6, 0, Math.PI * 2); ctx.fill();
+
+        const highestOdd = 2 * state.fourierTerms - 1;
+        return {
+          kpis: [
+            ['Хармоници N', `${state.fourierTerms} (до ${highestOdd}-ти)`],
+            ['Стойност S_N(x)', `${yProbe.toFixed(2)} при x=${xProbe.toFixed(1)}`],
+            ['Честота ω', `${state.fourierFreq.toFixed(1)} rad/s`]
+          ],
+          formula: `$S_{${state.fourierTerms}}(${xProbe.toFixed(1)}) = \\frac{4}{\\pi}\\sum_{k=0}^{${state.fourierTerms - 1}} \\frac{\\sin\\big((2k+1)\\cdot ${state.fourierFreq.toFixed(1)}\\cdot ${xProbe.toFixed(1)}\\big)}{2k+1} \\approx ${yProbe.toFixed(2)}$`,
+          summaryParams: `N=${state.fourierTerms}, ω=${state.fourierFreq}`,
+          summaryMetrics: `x=${xProbe.toFixed(1)}, S_N=${yProbe.toFixed(2)}`
+        };
+      }
+
+      return { subjectLabel: 'Математика', getModels, getMeta, buildControls, setModel, draw };
+    })();
+
+    (function () {
+      const labs = {
+        bio: window.BioLab,
+        chem: window.ChemLab,
+        math: window.MathLab
+      };
+
+      let currentSubject = 'math';
+      let currentModelId = labs.math.getModels()[0].id;
+      let lastSnapshot = null;
+      let cursor = { x: 0.65, y: 0.45 };
+      let simTime = 0;
+      let lastTs = null;
+
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        const cw = rect.width > 40 ? rect.width : (canvas.parentElement ? canvas.parentElement.clientWidth : 760);
+        const ch = rect.height > 40 ? rect.height : 430;
+        canvas.width = Math.max(300, Math.floor(cw * dpr));
+        canvas.height = Math.max(260, Math.floor(ch * dpr));
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      canvas.addEventListener('pointerdown', e => {
+        const rect = canvas.getBoundingClientRect();
+        cursor.x = Math.min(0.95, Math.max(0.05, (e.clientX - rect.left) / Math.max(1, rect.width)));
+        cursor.y = Math.min(0.95, Math.max(0.05, (e.clientY - rect.top) / Math.max(1, rect.height)));
+      });
+
+      canvas.addEventListener('pointermove', e => {
+        if (e.buttons === 1 || e.pointerType === 'mouse') {
+          const rect = canvas.getBoundingClientRect();
+          cursor.x = Math.min(0.95, Math.max(0.05, (e.clientX - rect.left) / Math.max(1, rect.width)));
+          cursor.y = Math.min(0.95, Math.max(0.05, (e.clientY - rect.top) / Math.max(1, rect.height)));
+        }
+      });
+
+      function makeSlider(parent, label, min, max, step, val, unit, onChange) {
+        const wrap = document.createElement('div');
+        wrap.className = 'control-item';
+        const head = document.createElement('div');
+        head.className = 'control-head';
+        const lbl = document.createElement('span');
+        lbl.innerHTML = label;
+        const numSpan = document.createElement('span');
+        numSpan.className = 'control-num';
+        const dec = step < 0.1 ? 2 : (step < 1 ? 1 : 0);
+        numSpan.textContent = `${Number(val).toFixed(dec)}${unit}`;
+
+        const inp = document.createElement('input');
+        inp.type = 'range';
+        inp.min = min;
+        inp.max = max;
+        inp.step = step;
+        inp.value = val;
+        inp.oninput = () => {
+          const v = parseFloat(inp.value);
+          numSpan.textContent = `${v.toFixed(dec)}${unit}`;
+          onChange(v);
+        };
+
+        head.appendChild(lbl);
+        head.appendChild(numSpan);
+        wrap.appendChild(head);
+        wrap.appendChild(inp);
+        parent.appendChild(wrap);
+      }
+
+      function renderModelSwitcher() {
+        const lab = labs[currentSubject];
+        const switcher = document.getElementById('modelSwitcher');
+        switcher.innerHTML = lab
+          .getModels()
+          .map(
+            m => `<button class="btn ${m.id === currentModelId ? 'active-model' : ''}" data-subject="${currentSubject}" onclick="selectModel('${m.id}')">${m.label}</button>`
+          )
+          .join('');
+      }
+
+      function renderMetaSections() {
+        const lab = labs[currentSubject];
+        const meta = lab.getMeta();
+
+        document.getElementById('instructionsCard').innerHTML = `
+          <h3>Какво се прави в този експеримент</h3>
+          <div class="steps-list">
+            ${meta.steps.map(s => `<div class="step-item">${s}</div>`).join('')}
+          </div>
+        `;
+
+        document.getElementById('theoryContent').innerHTML = meta.theoryHtml;
+
+        document.getElementById('taskContent').innerHTML = `
+          <p class="muted small-text">${meta.task.q}</p>
+          <div class="options-stack">
+            ${meta.task.options
+              .map((o, idx) => `<button class="btn" style="text-align:left;" onclick="answerTask(${idx})">${o.text}</button>`)
+              .join('')}
+          </div>
+          <div class="feedback-line" id="taskFb"></div>
+        `;
+
+        window.LabCore.renderMath(document.body);
+      }
+
+      function rebuildControls() {
+        const list = document.getElementById('controlsList');
+        list.innerHTML = '';
+        labs[currentSubject].buildControls(list, makeSlider, () => {
+          window.LabCore.renderMath(list);
+        });
+      }
+
+      window.selectSubject = function (subj) {
+        currentSubject = subj;
+        currentModelId = labs[subj].getModels()[0].id;
+        labs[subj].setModel(currentModelId);
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.subject === subj));
+        renderModelSwitcher();
+        renderMetaSections();
+        rebuildControls();
+      };
+
+      window.selectModel = function (modelId) {
+        currentModelId = modelId;
+        labs[currentSubject].setModel(modelId);
+        renderModelSwitcher();
+        renderMetaSections();
+        rebuildControls();
+      };
+
+      window.answerTask = function (idx) {
+        const task = labs[currentSubject].getMeta().task;
+        const chosen = task.options[idx];
+        const fb = document.getElementById('taskFb');
+        fb.style.color = chosen.ok ? '#4ade80' : '#f87171';
+        fb.innerHTML = chosen.ok ? task.good : task.bad;
+        window.LabCore.renderMath(fb);
+      };
+
+      window.recordMeasurement = function () {
+        if (!lastSnapshot) return;
+        const lab = labs[currentSubject];
+        const modelObj = lab.getModels().find(m => m.id === currentModelId);
+        window.LabCore.addMeasurement({
+          subjectLabel: lab.subjectLabel,
+          modelLabel: modelObj ? modelObj.label : currentModelId,
+          paramsText: lastSnapshot.summaryParams,
+          metricsText: lastSnapshot.summaryMetrics
+        });
+      };
+
+      function frame(ts) {
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+        lastTs = ts;
+        simTime += dt;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#050912';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const res = labs[currentSubject].draw(ctx, canvas.width, canvas.height, cursor, simTime);
+        lastSnapshot = res;
+
+        const kpiRow = document.getElementById('kpiRow');
+        kpiRow.innerHTML = res.kpis
+          .map(
+            ([k, v]) => `<div class="kpi"><div class="kpi-title">${k}</div><div class="kpi-value">${v}</div></div>`
+          )
+          .join('');
+
+        const formulaEl = document.getElementById('liveFormula');
+        if (formulaEl.dataset.rawFormula !== res.formula) {
+          formulaEl.dataset.rawFormula = res.formula;
+          formulaEl.innerHTML = window.LabCore.formatFormulaDisplay(res.formula);
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      function initApp() {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.subject === currentSubject));
+        labs[currentSubject].setModel(currentModelId);
+        resizeCanvas();
+        renderModelSwitcher();
+        renderMetaSections();
+        rebuildControls();
+        requestAnimationFrame(frame);
+      }
+
+      if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
